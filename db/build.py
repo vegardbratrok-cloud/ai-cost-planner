@@ -114,6 +114,15 @@ def _():
         note         VARCHAR,
         FOREIGN KEY (project_id) REFERENCES projects (project_id)
     );
+
+    CREATE TABLE models (
+        model_id            VARCHAR PRIMARY KEY,   -- e.g. 'openai/gpt-4o-mini'
+        name                VARCHAR NOT NULL,
+        context_length      INTEGER,
+        input_price_per_m   DOUBLE NOT NULL,       -- dollars per million input tokens
+        output_price_per_m  DOUBLE NOT NULL        -- dollars per million output tokens
+    );
+
     """
     return (tables_sql,)
 
@@ -160,13 +169,13 @@ def _(data_dir, database, duckdb, mo, tables_sql, view_sql):
         for _row in _people:
             _con.execute("INSERT INTO people VALUES (?, ?, ?, ?, ?, ?, ?)", list(_row))
 
-        for _table in ["projects", "assignments", "tasks", "expenses"]:
+        for _table in ["projects", "assignments", "tasks", "expenses", "models"]:
             _con.execute(f"INSERT INTO {_table} SELECT * FROM {_csv(_table)}")
 
         _con.execute(view_sql)
 
     built = True
-    mo.md(f"Built `{database.name}` from the five CSV files.")
+    mo.md(f"Built `{database.name}` from the six CSV files.")
     return (built,)
 
 
