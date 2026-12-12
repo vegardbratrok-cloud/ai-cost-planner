@@ -168,14 +168,24 @@ def _(alt, budget_left, costs, maker_picker, mo):
         ),
         tooltip=["name", "monthly_cost", "months_covered"],
     )
+    chart_view = mo.ui.altair_chart(_chart)
     mo.vstack([
         mo.md(f"### {maker_picker.value} models: cost per month vs. ${budget_left:,.0f} left"),
-        _chart,
-        costs,
+        chart_view,
         mo.md(
             "*Model prices: OpenRouter API (openrouter.ai/api/v1/models). "
             "Budgets and expenses: BabsonAI Labs database (generated data).*"
         ),
+    ])
+    return (chart_view,)
+
+
+@app.cell
+def _(chart_view, costs, mo):
+    _picked = chart_view.value
+    mo.vstack([
+        mo.md("**Click a bar to see that model's numbers.** Click an empty spot to show all models again."),
+        _picked if len(_picked) > 0 else costs,
     ])
     return
 
