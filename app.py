@@ -52,6 +52,37 @@ def _(ask, pl):
     projects
     return (projects,)
 
+@app.cell
+def _(mo, projects):
+    project_picker = mo.ui.dropdown(
+        options=projects["name"].to_list(),
+        value=projects["name"][0],
+        label="Project",
+    )
+    workload = mo.ui.text_area(
+        placeholder="e.g. Summarize 400 customer reviews a month",
+        label="Describe the AI work",
+    ).form(submit_button_label="Estimate cost")
+    mo.vstack([project_picker, workload])
+    return project_picker, workload
+
+
+@app.cell
+def _(mo, pl, project_picker, projects):
+    chosen = projects.filter(pl.col("name") == project_picker.value)
+    budget_left = chosen["budget_left"][0]
+    mo.md(
+        f"**{project_picker.value}** ({chosen['client_name'][0]}, {chosen['status'][0]}): "
+        f"**${budget_left:,.0f}** left of ${chosen['budget'][0]:,.0f}"
+    )
+    return (budget_left,)
+
+
+@app.cell
+def _(mo, workload):
+    mo.md(f"You asked for: *{workload.value}*") if workload.value else mo.md("Type the work above and click **Estimate cost**.")
+    return
+
 
 if __name__ == "__main__":
     app.run()
