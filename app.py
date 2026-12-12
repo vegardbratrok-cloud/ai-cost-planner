@@ -59,12 +59,17 @@ def _(mo, projects):
         value=projects["name"][0],
         label="Project",
     )
+    maker_picker = mo.ui.dropdown(
+        options=["openai", "anthropic", "google", "meta-llama", "mistralai", "deepseek"],
+        value="openai",
+        label="Model maker",
+    )
     workload = mo.ui.text_area(
         placeholder="e.g. Summarize 400 customer reviews a month",
         label="Describe the AI work",
     ).form(submit_button_label="Estimate cost")
-    mo.vstack([project_picker, workload])
-    return project_picker, workload
+    mo.vstack([project_picker, maker_picker, workload])
+    return maker_picker, project_picker, workload
 
 @app.cell
 def _():
@@ -119,6 +124,57 @@ def _(mo, workload, workload_to_numbers):
         f"**{numbers['output_tokens_per_item']:,} tokens out** per item."
     )
     return (numbers,)
+
+@app.cell
+def _():
+    import altair as alt
+    return (alt,)
+
+
+@app.cell
+def _(ask, budget_left, maker_picker, numbers, pl):
+    def monthly_cost_per_model(numbers, maker):
+        """Monthly cost of the workload for each paid model from one maker, cheapest first."""
+        return ask("""
+            SELECT name, input_price_per_m, output_price_per_m,
+                   (? * ? * input_price_per_m + ? * ? * output_price_per_m) / 1000000 AS monthly_cost
+            FROM models
+            WHERE model_id LIKE ? AND input_price_per_m > 0
+            ORDER BY monthly_cost
+        """, [numbers["items_per_month"], numbers["input_tokens_per_item"],
+              numbers["items_per_month"], numbers["output_tokens_per_item"],
+              maker + "/%"])
+
+    costs = monthly_cost_per_model(numbers, maker_picker.value).with_columns(
+        pl.col("monthly_cost").round(2),
+        (pl.col("monthly_cost") <= budget_left).alias("fits_budget"),
+        (budget_left / pl.col("monthly_cost")).round(1).alias("months_covered"),
+    )
+    return (costs,)
+
+
+@app.cell
+def _(alt, budget_left, costs, maker_picker, mo):
+    _chart = alt.Chart(costs).mark_bar().encode(
+        x=alt.X("monthly_cost:Q", title="Estimated cost per month ($)"),
+        y=alt.Y("name:N", sort="x", title=None),
+        color=alt.Color(
+            "fits_budget:N",
+            title="Fits budget left",
+            scale=alt.Scale(domain=[True, False], range=["#2a9d8f", "#e76f51"]),
+        ),
+        tooltip=["name", "monthly_cost", "months_covered"],
+    )
+    mo.vstack([
+        mo.md(f"### {maker_picker.value} models: cost per month vs. ${budget_left:,.0f} left"),
+        _chart,
+        costs,
+        mo.md(
+            "*Model prices: OpenRouter API (openrouter.ai/api/v1/models). "
+            "Budgets and expenses: BabsonAI Labs database (generated data).*"
+        ),
+    ])
+    return
 
 
 if __name__ == "__main__":
