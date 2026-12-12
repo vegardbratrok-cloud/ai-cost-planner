@@ -45,7 +45,10 @@ def _(ask, pl):
             GROUP BY p.project_id, p.name, p.client_name, p.status, p.budget
             ORDER BY p.name
         """)
-        result = result.with_columns(pl.col("spent").fill_null(0))
+        result = result.with_columns(
+            pl.col("budget").cast(pl.Float64),
+            pl.col("spent").fill_null(0).cast(pl.Float64),
+        )
         return result.with_columns((pl.col("budget") - pl.col("spent")).alias("budget_left"))
 
     projects = budget_left_per_project()
