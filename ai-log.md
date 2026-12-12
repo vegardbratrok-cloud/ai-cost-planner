@@ -3,3 +3,8 @@
 
 | 12/9 | load_models.py kept all models, incl. image models | Added a filter: only models whose output is text | Nano Banana 3 showed $30/M output on openrouter.ai but $7.50 in my CSV; the API has a separate image_output price | (this commit) |
 
+| 12/11 | Agent suggested gpt-4o-mini for the AI step | Changed to deepseek/deepseek-v4.1-flash-1017 | The class OpenRouter key only works for that model | (commit "use the class model") |
+
+## Agent suggestions I kept
+- Hide free models (price 0): free models have strict usage limits, so a client project can't rely on them.
+- "Model maker" dropdown: hundreds of models make the chart unreadable; a lead usually compares models from one maker.
