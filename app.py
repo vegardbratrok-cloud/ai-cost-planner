@@ -155,6 +155,24 @@ def _(ask, budget_left, maker_picker, numbers, pl):
     )
     return (costs,)
 
+@app.cell
+def _(costs, maker_picker, mo, pl):
+    _fits = costs.filter(pl.col("fits_budget"))
+    mo.stop(
+        len(_fits) == 0,
+        mo.callout(mo.md(f"**No {maker_picker.value} model fits the budget left.**"), kind="danger"),
+    )
+    _best = _fits.row(0, named=True)
+    mo.callout(
+        mo.md(
+            f"**Suggested:** {_best['name']}, the cheapest {maker_picker.value} model that fits. "
+            f"About **${_best['monthly_cost']:,.2f} a month**, so the budget left covers "
+            f"**{_best['months_covered']:,.0f} months**. *Based on price only, not quality.*"
+        ),
+        kind="success",
+    )
+    return
+
 
 @app.cell
 def _(alt, budget_left, costs, maker_picker, mo):

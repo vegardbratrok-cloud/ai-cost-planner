@@ -7,6 +7,10 @@
 
 | 12/12 | Check cell compared spent from SQL with the loop | Cast budget and spent to Float64 after the join | App crashed on Render; Logs showed TypeError Decimal - float | (commit "fix check cell") |
 
+| 12/12 | Agent wrote the clickable chart (Going further) | (what you changed, or "kept as is") | (how you tested it: clicked bars on Mac and phone) | (commit "going further") |
+
+| 12/12 | Agent's chart sorted cheapest first on a normal axis | Log scale + suggestion box | My tester Will thought there were no bars and asked for a recommended model | (commit "changes after Will's test") |
+
 ## Agent suggestions I kept
 - Hide free models (price 0): free models have strict usage limits, so a client project can't rely on them.
 - "Model maker" dropdown: hundreds of models make the chart unreadable; a lead usually compares models from one maker.

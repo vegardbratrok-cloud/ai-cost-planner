@@ -13,6 +13,8 @@ The user selects one of the active or planned LLM-app projects. They then descri
 **3. Real data.**
 The new `models` table stores one row per model, with its ID, name, context length, and input and output prices per token. A Python script in `db/` loads it from OpenRouter's public models list: https://openrouter.ai/api/v1/models. I noticed that the prices are stored as text, per token. I also noticed that some models, like Tinsel Alpha, cost "0".
 
+Will, a student in Babson's MSF program, who is not in this course. I asked him to imagine leading an AI project and picking a model within the budget left. He chose the Review Summarizer project and OpenAI models, and typed "Summarize 400 emails per month!". The AI turned it into 400 items a month, about 600 tokens in and 150 out per item. At first he thought there were no bars in the chart, because the cheapest models' bars are too small to see next to the expensive ones. Then he found them and clicked one to see its numbers in the table. He said he would trust the numbers, and asked: could it recommend a model for the task? After his test I added a suggestion box above the chart that names the cheapest model that fits the budget left, how much it costs a month, and how many months the budget covers. It is based on price only, not on quality. The tiny bars are still there: a log scale would fix them, and that is my next change.
+
 **4. Tables and join.**
 The app joins `projects` to `expenses` on `project_id`, using a `LEFT JOIN` so a planned project with no expenses still appears, then subtracts total spending from its budget. A separate query reads prices from `models` to calculate each model's estimated monthly cost.
 
