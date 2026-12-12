@@ -66,6 +66,37 @@ def _(mo, projects):
     mo.vstack([project_picker, workload])
     return project_picker, workload
 
+@app.cell
+def _():
+    import os
+    import json
+    import requests
+
+    def workload_to_numbers(sentence):
+        """Ask a model to turn the user's sentence into items per month and tokens per item."""
+        prompt = (
+            "A user describes AI work they want to run each month. "
+            "Estimate three numbers: items_per_month, input_tokens_per_item, output_tokens_per_item. "
+            "A token is about 3/4 of an English word. "
+            "Answer with only JSON, like "
+            '{"items_per_month": 400, "input_tokens_per_item": 600, "output_tokens_per_item": 150}.'
+            f"\n\nThe work: {sentence}"
+        )
+        response = requests.post(
+            "https://openrouter.ai/api/v1/chat/completions",
+            headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"},
+            json={
+                "model": "deepseek/deepseek-v4.1-flash-1017",
+                "messages": [{"role": "user", "content": prompt}],
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        answer = response.json()["choices"][0]["message"]["content"]
+        answer = answer.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
+        return json.loads(answer)
+    return (workload_to_numbers,)
+
 
 @app.cell
 def _(mo, pl, project_picker, projects):
@@ -79,9 +110,15 @@ def _(mo, pl, project_picker, projects):
 
 
 @app.cell
-def _(mo, workload):
-    mo.md(f"You asked for: *{workload.value}*") if workload.value else mo.md("Type the work above and click **Estimate cost**.")
-    return
+def _(mo, workload, workload_to_numbers):
+    mo.stop(not workload.value, mo.md("Type the work above and click **Estimate cost**."))
+    numbers = workload_to_numbers(workload.value)
+    mo.md(
+        f"The AI read this as **{numbers['items_per_month']:,} items a month**, "
+        f"about **{numbers['input_tokens_per_item']:,} tokens in** and "
+        f"**{numbers['output_tokens_per_item']:,} tokens out** per item."
+    )
+    return (numbers,)
 
 
 if __name__ == "__main__":
