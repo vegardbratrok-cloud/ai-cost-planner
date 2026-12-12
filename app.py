@@ -176,6 +176,30 @@ def _(alt, budget_left, costs, maker_picker, mo):
     ])
     return
 
+@app.cell
+def _(mo, pl, project_picker, projects):
+    import csv
+
+    def spent_by_loop(project_id):
+        """Add up one project's expenses straight from the CSV file with a loop, without SQL."""
+        total = 0
+        with open(mo.notebook_dir() / "db" / "data" / "expenses.csv") as f:
+            for row in csv.DictReader(f):
+                if int(row["project_id"]) == project_id:
+                    total += float(row["amount"])
+        return total
+
+    _row = projects.filter(pl.col("name") == project_picker.value)
+    _sql_spent = _row["spent"][0]
+    _loop_spent = spent_by_loop(_row["project_id"][0])
+    _agree = abs(_sql_spent - _loop_spent) < 0.01
+    mo.md(
+        f"**Check:** spent on {project_picker.value}: SQL join ${_sql_spent:,.2f}, "
+        f"Python loop ${_loop_spent:,.2f} → {'✅ they agree' if _agree else '❌ they differ'}"
+    )
+    return
+
+
 
 if __name__ == "__main__":
     app.run()
