@@ -202,8 +202,8 @@ def _(alt, budget_left, costs, maker_picker, mo):
 def _(chart_view, costs, mo):
     _picked = chart_view.value
     mo.vstack([
-        mo.md("**Click a bar to see that model's numbers.** Click an empty spot to show all models again."),
-        _picked if len(_picked) > 0 else costs,
+        mo.md("**The 10 cheapest models.** Click a bar to see that model's numbers. Click an empty spot to show the top 10 again."),
+        _picked if len(_picked) > 0 else costs.head(10),
     ])
     return
 
