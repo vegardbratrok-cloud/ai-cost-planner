@@ -36,6 +36,8 @@ To run it on your own computer instead, from the root folder: `uv sync`, then `e
 
 Will, a student in Babson's MSF program, who is not in this course. I asked him to imagine leading an AI project and picking a model within the budget left. He chose the Review Summarizer project and OpenAI models, and typed "Summarize 400 emails per month!". The AI turned it into 400 items a month, about 600 tokens in and 150 out per item. At first he thought there were no bars in the chart, because the cheapest models' bars are too small to see next to the expensive ones. Then he found them and clicked one to see its numbers in the table. He said he would trust the numbers, and asked: could it recommend a model for the task? After his test I added a suggestion box above the chart that names the cheapest model that fits the budget left, how much it costs a month, and how many months the budget covers. It is based on price only, not on quality. The tiny bars are still there: a log scale would fix them, and that is my next change.
 
+In the class demo, classmates suggested making it more visually appealing and showing the top 10 models by default, so I added a CSS file and limited the table to the 10 cheapest models (see feedback.md)
+
 ## How I know these numbers are right
 
 **The check that runs.** The last cell of [`app.py`](https://github.com/vegardbratrok-cloud/ai-cost-planner/blob/main/app.py) takes the amount spent on the chosen project, as the SQL join gives it, and computes it again without SQL: a Python loop reads `db/data/expenses.csv` row by row and adds up the amounts for that project. The app shows both numbers and ✅ if they agree to the cent. They agree for all five projects, including Contract Q&A, where both are $0.00 because it has no expenses yet.
