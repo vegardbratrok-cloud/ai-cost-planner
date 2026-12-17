@@ -22,7 +22,7 @@ A model called through OpenRouter turns the workload description into three numb
 ## How to use it
 
 **Open the product:** https://ai-cost-planner.onrender.com
-**Walkthrough video:** (link added when I submit it)
+**Walkthrough video:** https://babson.webex.com/babson/ldr.php?RCID=d37da04c2b00a1ae1f84862f0d5c4913
 
 You lead an LLM-app project at BabsonAI Labs and need to pick an AI model your budget can pay for. Pick your project and a model maker, describe the monthly work in a sentence, such as "Summarize 400 reviews a month", and click **Estimate cost**. You will see what each model would cost per month, which ones fit the budget you have left (green), and a suggested model. Click a bar to see that model's numbers.
 
